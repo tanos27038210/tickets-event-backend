@@ -1,4 +1,4 @@
-package com.tickets.ticketsbackend;
+package com.tickets.ticketsBackend;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
