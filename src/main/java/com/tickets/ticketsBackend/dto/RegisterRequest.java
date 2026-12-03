@@ -12,7 +12,7 @@ public record RegisterRequest(
         String email,
 
         @NotBlank(message = "password cannot be empty")
-        @Size(min = 8, message = "password must be at least 8 characters")
+        @Size(min = 8, max = 72, message = "password must be at least 8 characters")
         String password,
 
         @NotBlank(message = "full name cannot be blank")
@@ -20,7 +20,6 @@ public record RegisterRequest(
         String fullName,
 
         @Pattern(regexp = "^[0-9+()\\s-]{5,50}$", message = "wrong number")
-        @Size(max = 50, message = "phone cannot be more than 50 numbers")
         String phone
 ) {
 }
