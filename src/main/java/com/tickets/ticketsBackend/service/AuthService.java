@@ -47,7 +47,7 @@ public class AuthService {
         user.setStatus(UserStatus.ACTIVE);
 
         User saved = userRepository.save(user);
-        String token = jwtService.generateToken(user);
+        String token = jwtService.generateToken(saved);
 
         return new AuthResponse(token, UserResponse.from(saved));
     }
