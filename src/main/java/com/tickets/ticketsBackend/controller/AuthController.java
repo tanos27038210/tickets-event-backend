@@ -1,6 +1,7 @@
 package com.tickets.ticketsBackend.controller;
 
 import com.tickets.ticketsBackend.dto.AuthResponse;
+import com.tickets.ticketsBackend.dto.LoginRequest;
 import com.tickets.ticketsBackend.dto.RegisterRequest;
 import com.tickets.ticketsBackend.service.AuthService;
 import jakarta.validation.Valid;
@@ -22,5 +23,11 @@ public class AuthController {
     public AuthResponse register(@Valid
                                  @RequestBody RegisterRequest request) {
         return authService.register(request);
+    }
+
+    @PostMapping("/login")
+    public AuthResponse login(@Valid
+                              @RequestBody LoginRequest request) {
+        return authService.login(request);
     }
 }
