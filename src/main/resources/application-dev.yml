@@ -2,7 +2,7 @@ spring:
   application:
     name: tickets-event
   datasource:
-    url: jdbc:postgresql://localhost:5434/tickets_event
+    url: jdbc:postgresql://localhost:5533/tickets_event
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
   jpa:
