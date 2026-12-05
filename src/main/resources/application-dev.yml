@@ -19,3 +19,9 @@ server:
 jwt:
   secret: ${JWT_SECRET:dev-only-secret-change-me-min-32-chars!!}
   expiration-ms: 3600000
+
+app:
+  admin:
+    email: ${ADMIN_EMAIL:admin@tickets.local}
+    password: ${ADMIN_PASSWORD:Admin12345!}
+    full-name: Administrator
