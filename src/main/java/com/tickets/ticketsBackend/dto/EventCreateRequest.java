@@ -1,15 +1,12 @@
 package com.tickets.ticketsBackend.dto;
 
-import com.tickets.ticketsBackend.entity.EventCategory;
-import com.tickets.ticketsBackend.entity.EventStatus;
-import com.tickets.ticketsBackend.entity.User;
 import jakarta.validation.constraints.*;
 
 import java.time.LocalDateTime;
 
-public record EventRequest(
-        @NotNull(message = "category id cannot be blank")
-        Long category,
+public record EventCreateRequest(
+        @NotNull(message = "category id cannot be null")
+        Long categoryId,
 
         @NotBlank(message = "title cannot be blank")
         @Size(max = 150, message = "title cannot be more than 150 characters")
