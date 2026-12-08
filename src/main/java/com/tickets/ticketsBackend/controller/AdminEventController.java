@@ -14,10 +14,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/events")
-public class EventController {
+public class AdminEventController {
     private final EventService eventService;
 
-    public EventController(EventService eventService) {
+    public AdminEventController(EventService eventService) {
         this.eventService = eventService;
     }
 
@@ -25,26 +25,26 @@ public class EventController {
     public ResponseEntity<EventResponse> createEvent(
             @Valid @RequestBody EventCreateRequest request,
             @AuthenticationPrincipal User currentUser) {
-        EventResponse crested = eventService.createEvent(request, currentUser);
+        EventResponse created = eventService.createEvent(request, currentUser);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(crested);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @GetMapping("/")
-    public List<EventResponse> getEvents() {
-        return eventService.getAllEvents();
-    }
-
-    @PutMapping("/")
-    public ResponseEntity<EventResponse> updateEvent(@PathVariable Long id,
-                                                     @RequestBody @Valid EventCreateRequest request) {
-        EventResponse updated = eventService.updateEvent(id, request);
-        return ResponseEntity.ok(updated);
-    }
-
-    @DeleteMapping("/")
-    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
-        eventService.deleteEvent(id);
-        return ResponseEntity.noContent().build();
-    }
+//    @GetMapping("/")
+//    public List<EventResponse> getEvents() {
+//        return eventService.getAllEvents();
+//    }
+//
+//    @PutMapping("/")
+//    public ResponseEntity<EventResponse> updateEvent(@PathVariable Long id,
+//                                                     @RequestBody @Valid EventCreateRequest request) {
+//        EventResponse updated = eventService.updateEvent(id, request);
+//        return ResponseEntity.ok(updated);
+//    }
+//
+//    @DeleteMapping("/")
+//    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
+//        eventService.deleteEvent(id);
+//        return ResponseEntity.noContent().build();
+//    }
 }
