@@ -2,6 +2,7 @@ package com.tickets.ticketsBackend.controller;
 
 import com.tickets.ticketsBackend.dto.EventCreateRequest;
 import com.tickets.ticketsBackend.dto.EventResponse;
+import com.tickets.ticketsBackend.dto.EventStatusRequest;
 import com.tickets.ticketsBackend.dto.EventUpdateRequest;
 import com.tickets.ticketsBackend.entity.User;
 import com.tickets.ticketsBackend.service.EventService;
@@ -48,4 +49,10 @@ public class AdminEventController {
 //        eventService.deleteEvent(id);
 //        return ResponseEntity.noContent().build();
 //    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<EventResponse> changeStatus(@PathVariable Long id,
+                                                      @RequestBody @Valid EventStatusRequest request) {
+        return ResponseEntity.ok(eventService.changeStatus(id, request));
+    }
 }

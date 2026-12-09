@@ -2,6 +2,7 @@ package com.tickets.ticketsBackend.service;
 
 import com.tickets.ticketsBackend.dto.EventCreateRequest;
 import com.tickets.ticketsBackend.dto.EventResponse;
+import com.tickets.ticketsBackend.dto.EventStatusRequest;
 import com.tickets.ticketsBackend.dto.EventUpdateRequest;
 import com.tickets.ticketsBackend.entity.Event;
 import com.tickets.ticketsBackend.entity.EventCategory;
@@ -65,7 +66,7 @@ public class EventService {
         Event updateEvent = eventRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
 
-        if (updateEvent.getStatus() == EventStatus.CANCELLED || updateEvent.getStatus() ==EventStatus.COMPLETED) {
+        if (updateEvent.getStatus() == EventStatus.CANCELLED || updateEvent.getStatus() == EventStatus.COMPLETED) {
             throw new ConflictException("Event cannot be edited in status " + updateEvent.getStatus());
         }
 
@@ -92,11 +93,25 @@ public class EventService {
 //        eventRepository.delete(deleteEvent);
 //    }
 
+    @Transactional
+    public EventResponse changeStatus(Long id, EventStatusRequest request) {
+        Event event = eventRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+
+        if (!event.getStatus().canTransitionTo(request.status())) {
+            throw new ConflictException("Cannot change status from " + event.getStatus() + " to " + request.status());
+        }
+
+        event.setStatus(request.status());
+
+        return EventResponse.from(event);
+    }
+
     private String trimmedOrNull(String value) {
         if (value == null) {
             return null;
         }
         String trimmed = value.trim();
-        return  trimmed.isBlank() ? null : trimmed;
+        return trimmed.isBlank() ? null : trimmed;
     }
 }
