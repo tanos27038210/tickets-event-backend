@@ -2,6 +2,7 @@ package com.tickets.ticketsBackend.controller;
 
 import com.tickets.ticketsBackend.dto.EventCreateRequest;
 import com.tickets.ticketsBackend.dto.EventResponse;
+import com.tickets.ticketsBackend.dto.EventUpdateRequest;
 import com.tickets.ticketsBackend.entity.User;
 import com.tickets.ticketsBackend.service.EventService;
 import jakarta.validation.Valid;
@@ -35,12 +36,12 @@ public class AdminEventController {
 //        return eventService.getAllEvents();
 //    }
 //
-//    @PutMapping("/")
-//    public ResponseEntity<EventResponse> updateEvent(@PathVariable Long id,
-//                                                     @RequestBody @Valid EventCreateRequest request) {
-//        EventResponse updated = eventService.updateEvent(id, request);
-//        return ResponseEntity.ok(updated);
-//    }
+    @PutMapping("/{id}")
+    public ResponseEntity<EventResponse> updateEvent(@PathVariable Long id,
+                                                     @RequestBody @Valid EventUpdateRequest request) {
+        EventResponse updated = eventService.updateEvent(id, request);
+        return ResponseEntity.ok(updated);
+    }
 //
 //    @DeleteMapping("/")
 //    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {

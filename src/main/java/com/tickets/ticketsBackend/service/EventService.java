@@ -2,10 +2,12 @@ package com.tickets.ticketsBackend.service;
 
 import com.tickets.ticketsBackend.dto.EventCreateRequest;
 import com.tickets.ticketsBackend.dto.EventResponse;
+import com.tickets.ticketsBackend.dto.EventUpdateRequest;
 import com.tickets.ticketsBackend.entity.Event;
 import com.tickets.ticketsBackend.entity.EventCategory;
 import com.tickets.ticketsBackend.entity.EventStatus;
 import com.tickets.ticketsBackend.entity.User;
+import com.tickets.ticketsBackend.exception.ConflictException;
 import com.tickets.ticketsBackend.exception.ResourceNotFoundException;
 import com.tickets.ticketsBackend.repository.EventCategoryRepository;
 import com.tickets.ticketsBackend.repository.EventRepository;
@@ -29,17 +31,17 @@ public class EventService {
     @Transactional
     public EventResponse createEvent(EventCreateRequest request,
                                      User currentUser) {
-    EventCategory category = eventCategoryRepository.findById(request.categoryId())
-             .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+        EventCategory category = eventCategoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
 
         Event create = new Event();
         create.setCategory(category);
         create.setCreatedBy(currentUser);
         create.setTitle(request.title().trim());
-        create.setDescription(request.description().trim());
-        create.setVenueName(request.venueName().trim());
-        create.setCity(request.city().trim());
-        create.setAddress(request.address().trim());
+        create.setDescription(trimmedOrNull(request.description()));
+        create.setVenueName(trimmedOrNull(request.venueName()));
+        create.setCity(trimmedOrNull(request.city()));
+        create.setAddress(trimmedOrNull(request.address()));
         create.setStartDateTime(request.startDateTime());
         create.setEndDateTime(request.endDateTime());
         create.setStatus(EventStatus.DRAFT);
@@ -48,7 +50,8 @@ public class EventService {
 
         return EventResponse.from(saved);
     }
-//
+
+    //
 //    public List<EventResponse> getAllEvents() {
 //        return eventRepository.findAll()
 //                .stream()
@@ -56,31 +59,30 @@ public class EventService {
 //                .toList();
 //    }
 //
-//    @Transactional
-//    public EventResponse updateEvent(Long id,
-//                                     EventCreateRequest request) {
-//        Event updateEvent = eventRepository.findById(id)
-//                .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
-//
-//        eventCategoryRepository.findById(id)
-//                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
-//
-//        userRepository.findById(id)
-//                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-//
-//        updateEvent.setCategory(request.category());
-//        updateEvent.setCreatedBy(request.createdBy());
-//        updateEvent.setTitle(request.title());
-//        updateEvent.setDescription(request.description());
-//        updateEvent.setVenueName(request.venueName());
-//        updateEvent.setCity(request.city());
-//        updateEvent.setAddress(request.address());
-//        updateEvent.setStartDateTime(request.startDateTime());
-//        updateEvent.setEndDateTime(request.endDateTime());
-//        updateEvent.setStatus(request.status());
-//
-//        return EventResponse.from(updateEvent);
-//    }
+    @Transactional
+    public EventResponse updateEvent(Long id,
+                                     EventUpdateRequest request) {
+        Event updateEvent = eventRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+
+        if (updateEvent.getStatus() == EventStatus.CANCELLED || updateEvent.getStatus() ==EventStatus.COMPLETED) {
+            throw new ConflictException("Event cannot be edited in status " + updateEvent.getStatus());
+        }
+
+        EventCategory category = eventCategoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+
+        updateEvent.setCategory(category);
+        updateEvent.setTitle(request.title().trim());
+        updateEvent.setDescription(trimmedOrNull(request.description()));
+        updateEvent.setVenueName(trimmedOrNull(request.venueName()));
+        updateEvent.setCity(trimmedOrNull(request.city()));
+        updateEvent.setAddress(trimmedOrNull(request.address()));
+        updateEvent.setStartDateTime(request.startDateTime());
+        updateEvent.setEndDateTime(request.endDateTime());
+
+        return EventResponse.from(updateEvent);
+    }
 //
 //    @Transactional
 //    public void deleteEvent(Long id) {
@@ -89,4 +91,12 @@ public class EventService {
 //
 //        eventRepository.delete(deleteEvent);
 //    }
+
+    private String trimmedOrNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return  trimmed.isBlank() ? null : trimmed;
+    }
 }
