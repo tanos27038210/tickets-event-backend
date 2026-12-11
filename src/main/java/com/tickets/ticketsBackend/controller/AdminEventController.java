@@ -32,23 +32,17 @@ public class AdminEventController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-//    @GetMapping("/")
-//    public List<EventResponse> getEvents() {
-//        return eventService.getAllEvents();
-//    }
-//
+    @GetMapping("/{id}")
+    public EventResponse getEventById(@PathVariable Long id) {
+        return eventService.getEventById(id);
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<EventResponse> updateEvent(@PathVariable Long id,
                                                      @RequestBody @Valid EventUpdateRequest request) {
         EventResponse updated = eventService.updateEvent(id, request);
         return ResponseEntity.ok(updated);
     }
-//
-//    @DeleteMapping("/")
-//    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
-//        eventService.deleteEvent(id);
-//        return ResponseEntity.noContent().build();
-//    }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<EventResponse> changeStatus(@PathVariable Long id,
