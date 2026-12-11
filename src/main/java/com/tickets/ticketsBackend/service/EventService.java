@@ -52,14 +52,20 @@ public class EventService {
         return EventResponse.from(saved);
     }
 
-    //
-//    public List<EventResponse> getAllEvents() {
-//        return eventRepository.findAll()
-//                .stream()
-//                .map(EventResponse::from)
-//                .toList();
-//    }
-//
+
+    public EventResponse getEventById(Long id) {
+        Event event = eventRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+        return EventResponse.from(event);
+    }
+
+    public EventResponse getPublishedById(Long id) {
+        Event event = eventRepository.findById(id)
+                .filter(e -> e.getStatus() == EventStatus.PUBLISHED)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+        return EventResponse.from(event);
+    }
+
     @Transactional
     public EventResponse updateEvent(Long id,
                                      EventUpdateRequest request) {
@@ -84,14 +90,6 @@ public class EventService {
 
         return EventResponse.from(updateEvent);
     }
-//
-//    @Transactional
-//    public void deleteEvent(Long id) {
-//        Event deleteEvent = eventRepository.findById(id)
-//                .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
-//
-//        eventRepository.delete(deleteEvent);
-//    }
 
     @Transactional
     public EventResponse changeStatus(Long id, EventStatusRequest request) {
