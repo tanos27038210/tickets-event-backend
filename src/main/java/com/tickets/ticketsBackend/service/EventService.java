@@ -1,9 +1,6 @@
 package com.tickets.ticketsBackend.service;
 
-import com.tickets.ticketsBackend.dto.EventCreateRequest;
-import com.tickets.ticketsBackend.dto.EventResponse;
-import com.tickets.ticketsBackend.dto.EventStatusRequest;
-import com.tickets.ticketsBackend.dto.EventUpdateRequest;
+import com.tickets.ticketsBackend.dto.*;
 import com.tickets.ticketsBackend.entity.Event;
 import com.tickets.ticketsBackend.entity.EventCategory;
 import com.tickets.ticketsBackend.entity.EventStatus;
@@ -12,10 +9,13 @@ import com.tickets.ticketsBackend.exception.ConflictException;
 import com.tickets.ticketsBackend.exception.ResourceNotFoundException;
 import com.tickets.ticketsBackend.repository.EventCategoryRepository;
 import com.tickets.ticketsBackend.repository.EventRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import org.springframework.data.domain.Pageable;
 
 @Service
 @Transactional(readOnly = true)
@@ -64,6 +64,15 @@ public class EventService {
                 .filter(e -> e.getStatus() == EventStatus.PUBLISHED)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
         return EventResponse.from(event);
+    }
+
+    public PageResponse<EventResponse> getPublishedEvents(int page, int limit) {
+        int safePage = Math.max(page, 0);
+        int safeLimit = Math.min(Math.max(limit, 1), 50);
+
+        Pageable pageable = PageRequest.of(safePage, safeLimit, Sort.by("startDateTime").ascending());
+        Page<Event> events = eventRepository.findByStatus(EventStatus.PUBLISHED, pageable);
+        return PageResponse.from(events.map(EventResponse::from));
     }
 
     @Transactional
