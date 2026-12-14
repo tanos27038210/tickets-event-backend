@@ -1,5 +1,6 @@
 package com.tickets.ticketsBackend.service;
 
+import com.tickets.ticketsBackend.specification.EventSpecifications;
 import com.tickets.ticketsBackend.dto.*;
 import com.tickets.ticketsBackend.entity.Event;
 import com.tickets.ticketsBackend.entity.EventCategory;
@@ -12,6 +13,7 @@ import com.tickets.ticketsBackend.repository.EventRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,12 +68,23 @@ public class EventService {
         return EventResponse.from(event);
     }
 
-    public PageResponse<EventResponse> getPublishedEvents(int page, int limit) {
+    public PageResponse<EventResponse> getPublishedEvents(int page, int limit, String city) {
         int safePage = Math.max(page, 0);
         int safeLimit = Math.min(Math.max(limit, 1), 50);
 
-        Pageable pageable = PageRequest.of(safePage, safeLimit, Sort.by("startDateTime").ascending());
-        Page<Event> events = eventRepository.findByStatus(EventStatus.PUBLISHED, pageable);
+        Pageable pageable = PageRequest.of(
+                safePage,
+                safeLimit,
+                Sort.by("startDateTime")
+                        .ascending());
+
+        Specification<Event> spec = EventSpecifications.hasStatus(EventStatus.PUBLISHED);
+
+        if (city != null && !city.isBlank()) {
+            spec = spec.and(EventSpecifications.hasCity(city.trim()));
+        }
+        Page<Event> events = eventRepository.findAll(spec, pageable);
+
         return PageResponse.from(events.map(EventResponse::from));
     }
 

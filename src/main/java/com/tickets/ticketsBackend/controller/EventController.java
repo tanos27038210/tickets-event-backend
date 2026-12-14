@@ -21,7 +21,8 @@ public class EventController {
 
     @GetMapping
     public PageResponse<EventResponse> getEvents(@RequestParam(defaultValue = "0") int page,
-                                                 @RequestParam(defaultValue = "10") int limit) {
-        return eventService.getPublishedEvents(page, limit);
+                                                 @RequestParam(defaultValue = "10") int limit,
+                                                 @RequestParam(required = false) String city) {
+        return eventService.getPublishedEvents(page, limit, city);
     }
 }
