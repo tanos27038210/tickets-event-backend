@@ -7,8 +7,8 @@ import java.time.LocalDateTime;
 
 public record EventResponse(
         Long id,
-        EventCategoryResponse categoryId,
-        String createdBy,
+        EventCategoryResponse category,
+        String createdByName,
         String title,
         String description,
         String venueName,
