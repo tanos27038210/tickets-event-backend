@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDateTime;
+
 @Service
 @Transactional(readOnly = true)
 public class EventService {
@@ -68,7 +70,14 @@ public class EventService {
         return EventResponse.from(event);
     }
 
-    public PageResponse<EventResponse> getPublishedEvents(int page, int limit, String city) {
+    public PageResponse<EventResponse> getPublishedEvents(
+            int page,
+            int limit,
+            String city,
+            Long categoryId,
+            LocalDateTime dateFrom,
+            LocalDateTime dateTo,
+            String search) {
         int safePage = Math.max(page, 0);
         int safeLimit = Math.min(Math.max(limit, 1), 50);
 
@@ -82,6 +91,18 @@ public class EventService {
 
         if (city != null && !city.isBlank()) {
             spec = spec.and(EventSpecifications.hasCity(city.trim()));
+        }
+        if (categoryId != null) {
+            spec = spec.and(EventSpecifications.hasCategory(categoryId));
+        }
+        if (dateFrom != null) {
+            spec = spec.and(EventSpecifications.startsFrom(dateFrom));
+        }
+        if (dateTo != null) {
+            spec = spec.and(EventSpecifications.startsTo(dateTo));
+        }
+        if (search != null && !search.isBlank()) {
+            spec = spec.and(EventSpecifications.matchesKeyword(search.trim()));
         }
         Page<Event> events = eventRepository.findAll(spec, pageable);
 
