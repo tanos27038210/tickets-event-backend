@@ -1,5 +1,6 @@
 package com.tickets.ticketsBackend.service;
 
+import com.tickets.ticketsBackend.repository.TicketTypeRepository;
 import com.tickets.ticketsBackend.specification.EventSpecifications;
 import com.tickets.ticketsBackend.dto.*;
 import com.tickets.ticketsBackend.entity.Event;
@@ -10,6 +11,7 @@ import com.tickets.ticketsBackend.exception.ConflictException;
 import com.tickets.ticketsBackend.exception.ResourceNotFoundException;
 import com.tickets.ticketsBackend.repository.EventCategoryRepository;
 import com.tickets.ticketsBackend.repository.EventRepository;
+import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -20,17 +22,21 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
 public class EventService {
     private final EventRepository eventRepository;
     private final EventCategoryRepository eventCategoryRepository;
+    private final TicketTypeRepository ticketTypeRepository;
 
     public EventService(EventRepository eventRepository,
-                        EventCategoryRepository eventCategoryRepository) {
+                        EventCategoryRepository eventCategoryRepository,
+                        TicketTypeRepository ticketTypeRepository, ListableBeanFactory listableBeanFactory) {
         this.eventRepository = eventRepository;
         this.eventCategoryRepository = eventCategoryRepository;
+        this.ticketTypeRepository = ticketTypeRepository;
     }
 
     @Transactional
@@ -63,11 +69,22 @@ public class EventService {
         return EventResponse.from(event);
     }
 
-    public EventResponse getPublishedById(Long id) {
+    public EventDetailsResponse getPublishedById(Long id) {
         Event event = eventRepository.findById(id)
                 .filter(e -> e.getStatus() == EventStatus.PUBLISHED)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
-        return EventResponse.from(event);
+
+        List<TicketTypeResponse> ticketTypes = ticketTypeRepository.findByEventIdAndActiveTrue(event.getId())
+                .stream()
+                .map(TicketTypeResponse::from)
+                .toList();
+
+        EventDetailsResponse eventDetailsResponse = new EventDetailsResponse(
+                EventResponse.from(event),
+                ticketTypes
+        );
+
+        return eventDetailsResponse;
     }
 
     public PageResponse<EventResponse> getPublishedEvents(
@@ -78,6 +95,7 @@ public class EventService {
             LocalDateTime dateFrom,
             LocalDateTime dateTo,
             String search) {
+
         int safePage = Math.max(page, 0);
         int safeLimit = Math.min(Math.max(limit, 1), 50);
 

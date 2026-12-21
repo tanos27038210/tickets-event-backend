@@ -1,5 +1,6 @@
 package com.tickets.ticketsBackend.controller;
 
+import com.tickets.ticketsBackend.dto.EventDetailsResponse;
 import com.tickets.ticketsBackend.dto.EventResponse;
 import com.tickets.ticketsBackend.dto.PageResponse;
 import com.tickets.ticketsBackend.service.EventService;
@@ -19,7 +20,7 @@ public class EventController {
     }
 
     @GetMapping("/{id}")
-    public EventResponse getPublishedById(@PathVariable Long id) {
+    public EventDetailsResponse getPublishedById(@PathVariable Long id) {
         return eventService.getPublishedById(id);
     }
 
