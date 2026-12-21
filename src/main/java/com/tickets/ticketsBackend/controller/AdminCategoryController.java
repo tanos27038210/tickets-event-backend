@@ -10,10 +10,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin/categories")
-public class AdminEventCategoryController {
+public class AdminCategoryController {
     private final EventCategoryService eventCategoryService;
 
-    public AdminEventCategoryController(EventCategoryService eventCategoryService) {
+    public AdminCategoryController(EventCategoryService eventCategoryService) {
         this.eventCategoryService = eventCategoryService;
     }
 
